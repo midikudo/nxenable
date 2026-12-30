@@ -1,0 +1,74 @@
+import { NextResponse } from 'next/server';
+import { cookies } from 'next/headers';
+import { randomBytes } from 'node:crypto';
+import { admin, allowed, authClient, database, cookieName, hashToken, sameOrigin } from '@/lib/hub/server';
+import { validateRecord, leadStates, documentSnapshot, type HubRecord } from '@/lib/hub/model';
+export const dynamic='force-dynamic';
+const json=(value:unknown,status=200)=>NextResponse.json(value,{status,headers:{'Cache-Control':'no-store'}});
+const fail=(message:string,status=400)=>json({error:message},status);
+const uuid=(v:unknown):v is string=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
+export async function GET(){
+ try{
+  if(!await admin())return fail('Unauthorized',401);
+  const db=database();
+  const [records,leads]=await Promise.all([
+   db.from('hub_records').select('*').order('updated_at',{ascending:false}).limit(500),
+   db.from('leads').select('id,name,company,email,phone,project_type,estimated_budget,expected_timeline,message,status,created_at').order('created_at',{ascending:false}).limit(500)
+  ]);
+  if(records.error||leads.error)return fail('Database unavailable',503);
+  return json({records:records.data,leads:leads.data});
+ }catch{return fail('Service unavailable',503);}
+}
+export async function POST(request:Request){
+ if(!sameOrigin(request))return fail('Invalid origin',403);
+ if(Number(request.headers.get('content-length')||0)>120000)return fail('Too large',413);
+ let v:Record<string,unknown>;
+ try{const raw=await request.text();if(raw.length>120000)return fail('Too large',413);const parsed=JSON.parse(raw);if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))return fail('Invalid payload');v=parsed;}catch{return fail('Invalid JSON');}
+ try{
+  if(v.action==='login'){
+   if(typeof v.email!=='string'||typeof v.password!=='string'||v.password.length>1024||!allowed(v.email))return fail('Invalid credentials',401);
+   const {data,error}=await authClient().auth.signInWithPassword({email:v.email,password:v.password});
+   if(error||!data.session||!allowed(data.user?.email))return fail('Invalid credentials',401);
+   (await cookies()).set(cookieName,data.session.access_token,{httpOnly:true,secure:process.env.NODE_ENV==='production',sameSite:'strict',path:'/',maxAge:Math.min(data.session.expires_in,3600)});
+   return json({ok:true});
+  }
+  if(v.action==='logout'){(await cookies()).delete(cookieName);return json({ok:true});}
+  if(!await admin())return fail('Unauthorized',401);
+  const db=database();
+  if(v.action==='save'){
+   let row;try{row=validateRecord(v.record);}catch(e){return fail(e instanceof Error?e.message:'Invalid record');}
+   const updated={...row,updated_at:new Date().toISOString()};
+   if(v.id!==undefined&&!uuid(v.id))return fail('Invalid ID');
+   let result;
+   if(row.kind==='landing'){
+    // Draft updates preserve the previous published snapshot; only Publish replaces it.
+    const current=await db.from('hub_records').select('*').eq('kind','landing').maybeSingle();
+    if(current.error)return fail('Database unavailable',503);
+    const published=row.status==='PUBLISHED'?JSON.stringify(row.data):current.data?.data?.published||'';
+    const landing={...updated,data:{...row.data,published}};
+    result=current.data?await db.from('hub_records').update(landing).eq('id',current.data.id).select().single():await db.from('hub_records').insert(landing).select().single();
+   }else if(v.id){
+    const existing=await db.from('hub_records').select('kind').eq('id',v.id).single();
+    if(existing.error||existing.data?.kind!==row.kind)return fail('Record not found',404);
+    result=await db.from('hub_records').update(updated).eq('id',v.id).select().single();
+   }else result=await db.from('hub_records').insert(updated).select().single();
+   if(result.error)return fail('Save failed',503);return json({record:result.data});
+  }
+  if(v.action==='lead'){
+   if(!uuid(v.id)||typeof v.status!=='string'||!leadStates.includes(v.status))return fail('Invalid lead');
+   const r=await db.from('leads').update({status:v.status}).eq('id',v.id).select('id').single();
+   return r.error?fail('Update failed',404):json({ok:true});
+  }
+  if(v.action==='share'||v.action==='revoke'){
+   if(!uuid(v.id))return fail('Invalid ID');
+   const {data,error}=await db.from('hub_records').select('*').eq('id',v.id).eq('kind','document').single();
+   if(error||!data)return fail('Document not found',404);
+   if(v.action==='revoke'){const r=await db.from('hub_shares').delete().eq('record_id',v.id);return r.error?fail('Revoke failed',503):json({ok:true});}
+   if(data.status!=='ISSUED')return fail('Issue the document before sharing');
+   const token=randomBytes(32).toString('base64url');
+   const r=await db.from('hub_shares').insert({record_id:v.id,token_hash:hashToken(token),snapshot:documentSnapshot(data as HubRecord),expires_at:new Date(Date.now()+7*86400000).toISOString()});
+   return r.error?fail('Share failed',503):json({path:'/share/document/'+token});
+  }
+  return fail('Unknown action');
+ }catch{return fail('Service unavailable',503);}
+}

@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { randomBytes } from 'node:crypto';
-import { admin, allowed, authClient, database, cookieName, hashToken, sameOrigin } from '@/lib/hub/server';
+import { admin, allowed, allowedUser, authClient, database, cookieName, hashToken, sameOrigin } from '@/lib/hub/server';
 import { validateRecord, leadStates, documentSnapshot, type HubRecord } from '@/lib/hub/model';
 export const dynamic='force-dynamic';
 const json=(value:unknown,status=200)=>NextResponse.json(value,{status,headers:{'Cache-Control':'no-store'}});
@@ -28,7 +28,7 @@ export async function POST(request:Request){
   if(v.action==='login'){
    if(typeof v.email!=='string'||typeof v.password!=='string'||v.password.length>1024||!allowed(v.email))return fail('Invalid credentials',401);
    const {data,error}=await authClient().auth.signInWithPassword({email:v.email,password:v.password});
-   if(error||!data.session||!allowed(data.user?.email))return fail('Invalid credentials',401);
+   if(error||!data.session||!allowedUser(data.user))return fail('Invalid credentials',401);
    (await cookies()).set(cookieName,data.session.access_token,{httpOnly:true,secure:process.env.NODE_ENV==='production',sameSite:'strict',path:'/',maxAge:Math.min(data.session.expires_in,3600)});
    return json({ok:true});
   }

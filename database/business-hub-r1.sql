@@ -36,20 +36,28 @@ grant select,insert,update,delete on public.hub_attachments to service_role;
 insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
 values('nxenable-private-docs','nxenable-private-docs',false,3000000,array['application/pdf'])
 on conflict(id) do update set public=false,file_size_limit=3000000,allowed_mime_types=array['application/pdf'];
+-- Restrictive policies protect this bucket even if another permissive policy
+-- grants anon/authenticated users access to storage.objects elsewhere.
+alter table storage.objects enable row level security;
+drop policy if exists nxhub_private_docs_deny_direct on storage.objects;
+create policy nxhub_private_docs_deny_direct on storage.objects
+ as restrictive for all to anon, authenticated
+ using (bucket_id <> 'nxenable-private-docs')
+ with check (bucket_id <> 'nxenable-private-docs');
 create index if not exists hub_attachments_record_idx on public.hub_attachments(record_id);
 create index if not exists hub_share_record_idx on public.hub_shares(record_id);
 alter table public.hub_records enable row level security;
 alter table public.hub_shares enable row level security;
 revoke all on public.hub_records, public.hub_shares from anon, authenticated;
 grant select, insert, update, delete on public.hub_records, public.hub_shares to service_role;
-create or replace function public.hub_revoke_void_document() returns trigger language plpgsql security invoker set search_path=public as $
+create or replace function public.hub_revoke_void_document() returns trigger language plpgsql security invoker set search_path=public as $hub_revoke$
 begin
  if new.kind='document' and new.status<>'ISSUED' then
   delete from public.hub_shares where record_id=new.id;
  end if;
  return new;
 end;
-$;
+$hub_revoke$;
 drop trigger if exists hub_revoke_void on public.hub_records;
 create trigger hub_revoke_void after update of status on public.hub_records for each row execute function public.hub_revoke_void_document();
 commit;

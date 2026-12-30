@@ -43,6 +43,8 @@ export default function Header() {
     setIsMenuOpen(false);
   }, [pathname]);
 
+  if (pathname === "/admin" || pathname.startsWith("/admin/")) return null;
+
   return (
     <header className="site-header">
       <div className="shell header-inner">

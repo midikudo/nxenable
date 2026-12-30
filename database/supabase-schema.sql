@@ -47,3 +47,8 @@ for each row execute function public.set_leads_updated_at();
 
 comment on table public.leads is 'NXENABLE contact leads. Access through the server-side service role only.';
 comment on column public.leads.ip_hash is 'One-way hash for abuse prevention; never store raw IP addresses.';
+
+-- Public contact is handled by the server-side service role, never PostgREST clients.
+alter table public.leads enable row level security;
+revoke all on public.leads from anon, authenticated;
+grant select, insert, update, delete on public.leads to service_role;

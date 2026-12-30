@@ -25,3 +25,8 @@ export function sameOrigin(request:Request){
  const origin=request.headers.get('origin');
  return Boolean(origin&&origin===new URL(request.url).origin&&request.headers.get('content-type')?.startsWith('application/json'));
 }
+
+export const documentBucket='nxenable-private-docs';
+export function pdfHeaders(filename:string){
+ return {'Cache-Control':'no-store','Content-Type':'application/pdf','Content-Disposition':"attachment; filename=document.pdf; filename*=UTF-8''"+encodeURIComponent(filename),'X-Content-Type-Options':'nosniff','X-Robots-Tag':'noindex, nofollow','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'none'; frame-ancestors 'none'"};
+}

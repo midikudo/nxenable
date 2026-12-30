@@ -13,6 +13,8 @@ select 'anon/authenticated no direct table privileges', not exists (
 union all
 select 'private PDF bucket', exists(select 1 from storage.buckets where id='nxenable-private-docs' and not public and file_size_limit=3000000 and allowed_mime_types=array['application/pdf']::text[])
 union all
+select 'storage objects RLS enabled', exists(select 1 from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='storage' and c.relname='objects' and c.relrowsecurity)
+union all
 select 'storage restrictive deny policy', exists(select 1 from pg_policies where schemaname='storage' and tablename='objects' and policyname='nxhub_private_docs_deny_direct' and permissive='RESTRICTIVE' and cmd='ALL' and roles @> array['anon','authenticated']::name[])
 union all
 select 'share revoke trigger enabled', exists(select 1 from pg_trigger where tgrelid='public.hub_records'::regclass and tgname='hub_revoke_void' and tgenabled in ('O','A'))

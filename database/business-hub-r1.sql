@@ -38,7 +38,18 @@ values('nxenable-private-docs','nxenable-private-docs',false,3000000,array['appl
 on conflict(id) do update set public=false,file_size_limit=3000000,allowed_mime_types=array['application/pdf'];
 -- Restrictive policies protect this bucket even if another permissive policy
 -- grants anon/authenticated users access to storage.objects elsewhere.
-alter table storage.objects enable row level security;
+-- Hosted Supabase owns storage.objects and enables RLS itself. Do not ALTER it.
+-- Fail closed if a self-hosted or unusual environment has disabled RLS.
+do $storage_guard$
+begin
+ if not exists (
+  select 1 from pg_class c join pg_namespace n on n.oid=c.relnamespace
+  where n.nspname='storage' and c.relname='objects' and c.relrowsecurity
+ ) then
+  raise exception 'Storage RLS is not enabled; contact the storage schema administrator';
+ end if;
+end;
+$storage_guard$;
 drop policy if exists nxhub_private_docs_deny_direct on storage.objects;
 create policy nxhub_private_docs_deny_direct on storage.objects
  as restrictive for all to anon, authenticated

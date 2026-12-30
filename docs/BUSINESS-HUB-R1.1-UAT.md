@@ -5,6 +5,7 @@ The owner registered exnable.com. This runbook does not authorize a production m
 ## 1. Supabase (Free only)
 - Use a dedicated project for EXNABLE UAT, not an existing product's database. Confirm available Free slot before creating it. Do not upgrade or select paid add-ons.
 - Apply database/supabase-schema.sql, then database/business-hub-r1.sql; the second file corrects the trigger delimiter and installs a restrictive private-storage policy. Re-running on a dedicated staging project is supported. Do not run in an unrelated project.
+- Hosted Supabase manages RLS on storage.objects; R1.2.1 checks the flag without trying to ALTER the managed table (SQLSTATE 42501). If a prior migration failed, rerun the entire corrected business-hub-r1.sql. Never change the storage table owner.
 - Run database/verify-business-hub.sql; every row must return true. Inspect any existing policies and grants, especially inherited role grants.
 - Auth > Users: create owner using the real verified email; disable public sign-ups and anonymous sign-ins. Copy the owner's UUID (not password) to NX_HUB_ADMIN_USER_ID. Set strong password privately in Supabase, do not paste it into chat or source.
 - Configure .env.local from .env.example locally or set variables in cPanel server-side. Put the exact HTTPS UAT origin in NX_HUB_PUBLIC_ORIGIN. No service-role key may be exposed to a browser.

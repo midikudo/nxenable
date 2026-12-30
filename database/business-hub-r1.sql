@@ -21,6 +21,22 @@ create table if not exists public.hub_shares (
  expires_at timestamptz not null,
  created_at timestamptz not null default now()
 );
+alter table public.hub_shares add column if not exists attachments jsonb not null default '[]'::jsonb;
+create table if not exists public.hub_attachments (
+ id uuid primary key default gen_random_uuid(),
+ record_id uuid not null references public.hub_records(id) on delete restrict,
+ filename text not null,
+ object_path text not null unique,
+ bytes integer not null check (bytes between 1 and 3000000),
+ created_at timestamptz not null default now()
+);
+alter table public.hub_attachments enable row level security;
+revoke all on public.hub_attachments from anon,authenticated;
+grant select,insert,update,delete on public.hub_attachments to service_role;
+insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
+values('nxenable-private-docs','nxenable-private-docs',false,3000000,array['application/pdf'])
+on conflict(id) do update set public=false,file_size_limit=3000000,allowed_mime_types=array['application/pdf'];
+create index if not exists hub_attachments_record_idx on public.hub_attachments(record_id);
 create index if not exists hub_share_record_idx on public.hub_shares(record_id);
 alter table public.hub_records enable row level security;
 alter table public.hub_shares enable row level security;

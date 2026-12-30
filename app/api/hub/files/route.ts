@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { randomUUID } from 'node:crypto';
-import { admin,database,documentBucket,pdfHeaders } from '@/lib/hub/server';
+import { admin,database,documentBucket,pdfHeaders,originAllowed } from '@/lib/hub/server';
 export const dynamic='force-dynamic';
 const uuid=(value:string|null):value is string=>Boolean(value&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value));
 const response=(body:unknown,status=200)=>NextResponse.json(body,{status,headers:{'Cache-Control':'no-store'}});
@@ -22,7 +22,7 @@ export async function GET(request:Request){
 }
 export async function POST(request:Request){
  try{
- if(request.headers.get('origin')!==new URL(request.url).origin||!request.headers.get('content-type')?.startsWith('multipart/form-data'))return response({error:'Invalid origin or content type'},403);
+ if(!originAllowed(request)||!request.headers.get('content-type')?.startsWith('multipart/form-data'))return response({error:'Invalid origin or content type'},403);
  if(!await admin())return response({error:'Unauthorized'},401);
  const size=Number(request.headers.get('content-length')||0);if(size>3100000)return response({error:'Maximum PDF 3 MB'},413);
  const form=await request.formData(),record=form.get('record'),file=form.get('file');

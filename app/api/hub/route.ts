@@ -65,8 +65,9 @@ export async function POST(request:Request){
    if(error||!data)return fail('Document not found',404);
    if(v.action==='revoke'){const r=await db.from('hub_shares').delete().eq('record_id',v.id);return r.error?fail('Revoke failed',503):json({ok:true});}
    if(data.status!=='ISSUED')return fail('Issue the document before sharing');
+   const attachments=await db.from('hub_attachments').select('id,filename,object_path').eq('record_id',v.id);if(attachments.error)return fail('Attachment unavailable',503);
    const token=randomBytes(32).toString('base64url');
-   const r=await db.from('hub_shares').insert({record_id:v.id,token_hash:hashToken(token),snapshot:documentSnapshot(data as HubRecord),expires_at:new Date(Date.now()+7*86400000).toISOString()});
+   const r=await db.from('hub_shares').insert({record_id:v.id,token_hash:hashToken(token),snapshot:documentSnapshot(data as HubRecord),attachments:attachments.data,expires_at:new Date(Date.now()+7*86400000).toISOString()});
    return r.error?fail('Share failed',503):json({path:'/share/document/'+token});
   }
   return fail('Unknown action');

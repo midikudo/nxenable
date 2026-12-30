@@ -72,6 +72,7 @@ describe("contact API", () => {
     const { POST } = await import("@/app/api/contact/route");
     const response = await POST(request(validPayload, { "x-forwarded-for": "line-failure-test" }));
     expect(create).toHaveBeenCalledOnce();
+    expect(create).toHaveBeenCalledWith(expect.objectContaining({ source: 'exnable.com' }));
     expect(response.status).toBe(200);
     expect(await response.json()).toMatchObject({ success: true });
   });

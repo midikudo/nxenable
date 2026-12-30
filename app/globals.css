@@ -139,13 +139,13 @@ svg {
   line-height: 1;
 }
 
-.brand-n,
+.brand-initial,
 .brand-word {
   display: inline-block;
 }
 
 /*
- * NXENABLE X — four sharp overlapping ribbons.
+ * EXNABLE X — four sharp overlapping ribbons.
  * Each arm converges into the centre like the master logo rather than
  * looking like two rectangular bars crossing each other.
  */
@@ -222,7 +222,7 @@ svg {
   gap: 0
 }
 
-.site-header .brand-n,
+.site-header .brand-initial,
 .site-header .brand-word {
   line-height: 1
 }
@@ -880,7 +880,7 @@ svg {
     linear-gradient(180deg, #06182d, #0a2342);
 }
 
-/* Subtle NXENABLE light-line graphics used on every inner-page hero */
+/* Subtle EXNABLE light-line graphics used on every inner-page hero */
 .page-hero::before {
   content: "";
   position: absolute;

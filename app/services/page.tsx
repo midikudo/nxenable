@@ -10,7 +10,7 @@ export default function ServicesPage() {
   return (
     <main>
       <PageHero eyebrow="SERVICES" title="Technology services built around business outcomes."
-        description="From discovery to go-live, NXENABLE delivers end-to-end software engineering with clear scope, practical architecture and measurable progress."
+        description="From discovery to go-live, EXNABLE delivers end-to-end software engineering with clear scope, practical architecture and measurable progress."
         eyebrowTh="บริการ" titleTh="บริการเทคโนโลยีที่ออกแบบจากผลลัพธ์ทางธุรกิจ"
         descriptionTh="ตั้งแต่ค้นหาความต้องการจนถึง Go-live เราพัฒนาซอฟต์แวร์แบบครบวงจร ด้วย Scope ที่ชัด Architecture ที่เหมาะสม และติดตามความก้าวหน้าได้" />
       <section className="section">

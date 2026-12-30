@@ -1,4 +1,4 @@
-# NXENABLE Business Hub R1 — UAT candidate
+# EXNABLE Business Hub R1 — UAT candidate
 Existing Next.js App Router and Supabase; no additional mandatory service or paid dependency. Source only; never commit customer data, passwords, or production credentials, especially because this repository is public.
 
 ## Setup
@@ -9,7 +9,7 @@ Existing Next.js App Router and Supabase; no additional mandatory service or pai
 4. Run npm install, npm run typecheck, npm test, npm run build, npm run dev. Open /admin.
 5. Use existing contact endpoint to submit a test lead; admin sees it in Leads. Confirm anon/authenticated clients cannot query lead/hub tables.
 6. Verify login/logout/unauthorized requests, origin rejection, record save/reload, lead status, document creation/issue, download HTML, Print → Save as PDF in browser, share expiry/revocation, void revocation and CMS draft/publish.
-7. Review other public website pages for unregistered-company language and unapproved case studies before go-live. R1 removes the unregistered legal suffix from the footer only.
+7. Review other public website pages for unregistered-company language and unapproved case studies before go-live. R1.2 removes the unregistered legal suffix from the public contact page and README too.
 
 ## Scope
 - Owner-only CRM (email allowlist and Supabase Auth token in secure HTTP-only cookie), lead status and manual conversion, customer/project/ledger CRUD-lite (status/archive, no delete).

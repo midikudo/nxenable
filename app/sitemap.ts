@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { work } from "@/components/Data";
 
-const baseUrl = "https://nxenable.co";
+const baseUrl = "https://exnable.com";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const routes = ["", "/services", "/solutions", "/industries", "/process", "/work", "/about", "/contact", "/privacy", "/terms"];

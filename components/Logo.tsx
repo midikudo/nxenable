@@ -2,8 +2,8 @@ import Link from "next/link";
 
 export default function Logo({ compact = false }: { compact?: boolean }) {
   return (
-    <Link href="/" className="brand" aria-label="NXENABLE home">
-      <span className="brand-n">N</span>
+    <Link href="/" className="brand" aria-label="EXNABLE home">
+      <span className="brand-initial">E</span>
 
       <span className="brand-x" aria-hidden="true">
         <i className="brand-x-piece brand-x-tl" />
@@ -12,8 +12,8 @@ export default function Logo({ compact = false }: { compact?: boolean }) {
         <i className="brand-x-piece brand-x-br" />
       </span>
 
-      <span className="brand-word">ENABLE</span>
-      {!compact && <span className="sr-only">NXENABLE</span>}
+      <span className="brand-word">NABLE</span>
+      {!compact && <span className="sr-only">EXNABLE</span>}
     </Link>
   );
 }

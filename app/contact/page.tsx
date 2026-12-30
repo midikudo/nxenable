@@ -3,7 +3,7 @@ import ContactForm from "@/components/ContactForm";
 import { T } from "@/components/LanguageContext";
 import { pageMetadata } from "@/lib/seo";
 
-export const metadata = pageMetadata("Contact", "Tell NXENABLE what you want to build and book a practical discovery conversation.", "/contact");
+export const metadata = pageMetadata("Contact", "Tell EXNABLE what you want to build and book a practical discovery conversation.", "/contact");
 
 export default function ContactPage() {
   return (
@@ -16,11 +16,11 @@ export default function ContactPage() {
         <div className="shell contact-grid">
           <ContactForm />
           <aside className="contact-card">
-            <span className="eyebrow">NXENABLE TECHNOLOGIES CO., LTD.</span>
+            <span className="eyebrow">EXNABLE</span>
             <T as="h2" en="Start with a conversation." th="เริ่มต้นด้วยการพูดคุย" />
             <T as="p" en="For project enquiries, partnerships and technical consultations:" th="สำหรับการสอบถามโปรเจกต์ ความร่วมมือ และคำปรึกษาด้านเทคนิค" />
-            <a href="mailto:contact@nxenable.co">contact@nxenable.co</a>
-            <a href="https://nxenable.co">nxenable.co</a>
+            <a href="mailto:contact@exnable.com">contact@exnable.com</a>
+            <a href="https://exnable.com">exnable.com</a>
             <div className="contact-note"><T as="strong" en="Typical first step" th="ขั้นตอนแรกที่มักเริ่มต้น" /><T as="p" en="30–60 minute discovery call → Requirement summary → Proposal / Estimate." th="Discovery Call 30–60 นาที → สรุป Requirement → Proposal / Estimate" /></div>
           </aside>
         </div>

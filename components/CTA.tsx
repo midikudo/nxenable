@@ -17,7 +17,7 @@ export default function CTA() {
             <p>{lang === "th" ? "ซอฟต์แวร์เฉพาะธุรกิจ ระบบที่ฉลาดขึ้น และผลลัพธ์ที่วัดได้" : "Custom software. Smarter systems. Real business impact."}</p>
           </div>
           <Link className="btn btn-primary" href="/contact">
-            {lang === "th" ? "ติดต่อ NXENABLE →" : "Contact NXENABLE →"}
+            {lang === "th" ? "ติดต่อ EXNABLE →" : "Contact EXNABLE →"}
           </Link>
         </div>
       </div>

@@ -11,9 +11,9 @@ export default function WorkPage() {
   return (
     <main>
       <PageHero eyebrow="FEATURED WORK" title="Software built to solve real operational problems."
-        description="Selected examples of the systems, workflows and platforms NXENABLE is positioned to deliver."
+        description="Selected examples of the systems, workflows and platforms EXNABLE is positioned to deliver."
         eyebrowTh="ผลงาน" titleTh="ซอฟต์แวร์ที่สร้างมาเพื่อแก้ปัญหาการทำงานจริง"
-        descriptionTh="ตัวอย่างระบบ Workflow และ Platform ที่สะท้อนขีดความสามารถด้านการพัฒนาของ NXENABLE" />
+        descriptionTh="ตัวอย่างระบบ Workflow และ Platform ที่สะท้อนขีดความสามารถด้านการพัฒนาของ EXNABLE" />
       <section className="section">
         <div className="shell case-grid">
           {work.map((item, i) => (

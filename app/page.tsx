@@ -133,7 +133,7 @@ export default function Home() {
 
       {visible("why") && (<section className="section">
         <div className="shell">
-          <span className="eyebrow">{th ? "ทำไมต้อง NXENABLE" : "WHY NXENABLE"}</span>
+          <span className="eyebrow">{th ? "ทำไมต้อง EXNABLE" : "WHY EXNABLE"}</span>
           <h2>{th ? "Technology Partner ที่เติบโตไปกับคุณ" : "A long-term technology partner."}</h2>
           <p className="lead-sm">{th ? "เราเชื่อมความเชี่ยวชาญด้านเทคนิคเข้ากับความเข้าใจเป้าหมายทางธุรกิจ" : "We combine technical excellence with a deep understanding of business goals."}</p>
           <div className="why-grid">

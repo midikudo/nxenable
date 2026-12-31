@@ -3,7 +3,7 @@ import { documentHtml, type Snapshot } from '@/lib/hub/model';
 export const dynamic='force-dynamic';
 export async function GET(request:Request,{params}:{params:Promise<{token:string}>}){
  const {token}=await params;
- const headers={'Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'",'X-Content-Type-Options':'nosniff'};
+ const headers={'Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; img-src data:; frame-ancestors 'none'; base-uri 'none'",'X-Content-Type-Options':'nosniff'};
  if(!/^[A-Za-z0-9_-]{43}$/.test(token))return new Response('Document unavailable',{status:404,headers});
  try{
   const db=database();

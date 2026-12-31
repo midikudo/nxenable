@@ -50,7 +50,7 @@ describe('R1.3B company profile',()=>{
  it('handles old and malformed snapshots with the existing EXNABLE mark',()=>{
   expect(readCompany('bad')).toBeUndefined();
   const legacy=documentHtml(documentSnapshot(doc));
-  expect(legacy).toContain('class="brand-icon"');
+  expect(legacy).toContain('class="brand-default-wordmark"');
   expect(legacy).not.toContain('เลขประจำตัวผู้เสียภาษี');
   expect(documentHtml({...documentSnapshot(doc),company:{...profile,logo:'https://example.com'}})).not.toContain('https://example.com');
  });

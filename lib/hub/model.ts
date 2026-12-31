@@ -1,3 +1,4 @@
+import { brandWordmarkSvg } from '../brand';
 import { readCompany, validLogo } from './company';
 export const kinds = ['customer','project','document','finance','landing'] as const;
 export type Kind = typeof kinds[number];
@@ -64,7 +65,7 @@ export function documentHtml(d:Snapshot, options:DocumentRenderOptions={}) {
    ? new Intl.DateTimeFormat('th-TH-u-ca-buddhist',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(iso)
    : d.date||'—';
  const company=readCompany(d.company);
- const logo=company?.logo&&validLogo(company.logo)?'<img class="brand-logo" src="'+escape(company.logo)+'" alt="EXNABLE logo">':'<span class="brand-icon" aria-hidden="true">EX</span>';
+ const logo=company?.logo&&validLogo(company.logo)?'<img class="brand-logo" src="'+escape(company.logo)+'" alt="EXNABLE logo">':'<div class="brand-default-wordmark">'+brandWordmarkSvg('light')+'</div>';
  const companyDetails=company?[company.legalName,company.address,company.taxId?'เลขประจำตัวผู้เสียภาษี '+company.taxId:'',company.email,company.phone].filter(Boolean):[];
  const identity=companyDetails.length?'<div class="company-details">'+companyDetails.map(v=>'<div>'+escape(v)+'</div>').join('')+'</div>':'';
  const badge=options.status==='DRAFT'?'ฉบับร่าง / DRAFT':options.status==='VOID'?'ยกเลิก / VOID':'';
@@ -83,7 +84,9 @@ body { margin:0;background:#edf2f8;color:#15283d;font:14px/1.65 "Noto Sans Thai"
 .paper { width:min(210mm,100%);min-height:297mm;margin:24px auto;padding:16mm;background:#fff;box-shadow:0 8px 38px #172b421e }
 .doc-header { display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px;align-items:start;padding-bottom:22px;border-bottom:3px solid #2563eb;break-inside:avoid }
 .brand { display:flex;align-items:center;gap:12px }
-.brand-icon { display:grid;place-items:center;width:43px;height:43px;flex:0 0 43px;border-radius:10px;background:#2563eb;color:#fff;font-size:17px;font-weight:900;letter-spacing:-1px;print-color-adjust:exact;-webkit-print-color-adjust:exact }
+.brand-default-wordmark { width:min(100%,190px);flex-shrink:0 }
+.brand-default-wordmark svg { display:block;width:100%;height:auto }
+.brand:has(.brand-default-wordmark) { flex-direction:column;align-items:flex-start;gap:7px }
 .brand-logo { display:block;max-width:130px;max-height:66px;object-fit:contain;flex-shrink:0 }
 .company-details { font-size:11px;color:#52657c;white-space:pre-wrap;margin-top:10px;overflow-wrap:anywhere }
 .brand strong { font-size:19px;letter-spacing:.6px;color:#102a49 }
@@ -115,7 +118,7 @@ footer { border-top:1px solid #dce4ee;margin-top:26px;padding-top:12px;color:#52
 @media screen and (max-width:600px) { .paper { margin:8px auto;padding:20px;min-height:auto }.doc-header,.parties { grid-template-columns:1fr }.doc-meta { text-align:left }.meta-grid dd { text-align:left }.total strong {font-size:20px} }
 @media print { body { background:white;font-size:11pt }.paper { width:auto;min-height:0;margin:0;padding:0;box-shadow:none }.print-toolbar { display:none!important }.doc-header,.parties,.total,footer{break-inside:avoid} }
 </style></head><body>${toolbar}<main class="paper">
-<header class="doc-header"><div><div class="brand">${logo}<div><strong>EXNABLE</strong><small>Enable What’s Next.</small><small>exnable.com</small></div></div>${identity}</div><div class="doc-meta"><h1>${escape(d.type)}</h1>${badge?'<span class="status">'+badge+'</span>':''}<dl class="meta-grid"><dt>เลขที่เอกสาร</dt><dd>${escape(d.number)}</dd><dt>วันที่</dt><dd>${escape(date)}</dd></dl></div></header>
+<header class="doc-header"><div><div class="brand">${logo}<div>${company?.logo&&validLogo(company.logo)?'<strong>EXNABLE</strong>':''}<small>Enable What’s Next.</small><small>exnable.com</small></div></div>${identity}</div><div class="doc-meta"><h1>${escape(d.type)}</h1>${badge?'<span class="status">'+badge+'</span>':''}<dl class="meta-grid"><dt>เลขที่เอกสาร</dt><dd>${escape(d.number)}</dd><dt>วันที่</dt><dd>${escape(date)}</dd></dl></div></header>
 <div class="subject">${escape(d.title)}</div>
 <section class="parties"><div class="party"><span>ผู้จัดทำ / ผู้ให้บริการ</span><p>${escape(d.issuer)}</p></div><div class="party"><span>ลูกค้า / ผู้รับเอกสาร</span><p>${escape(d.customer)}</p></div></section>
 <section class="details"><h2>รายละเอียดเอกสาร</h2><div class="document-body">${escape(d.body)}</div></section>

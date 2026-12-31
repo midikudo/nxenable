@@ -43,7 +43,7 @@ export default function CompanySettings({profile,busy,onSave}:{profile:CompanyPr
  return <form className="hub-card hub-editor hub-company" onSubmit={e=>void save(e)}>
   <div className="hub-toolbar"><div><h2>ข้อมูลบริษัทและโลโก้</h2><p className="hub-muted">ใช้เป็นข้อมูลบนเอกสารธุรกิจใหม่และฉบับร่างที่บันทึกอีกครั้ง ไม่เปลี่ยนเอกสารที่ออกแล้วหรือโลโก้หน้าเว็บไซต์</p></div></div>
   <section className="hub-company-brand">
-   <div className="hub-company-logo">{value.logo&&validLogo(value.logo)?<img src={value.logo} alt="ตัวอย่างโลโก้ EXNABLE"/>:<span className="hub-mark">EX</span>}</div>
+   <div className="hub-company-logo">{value.logo&&validLogo(value.logo)?<img src={value.logo} alt="ตัวอย่างโลโก้ EXNABLE"/>:<span className="hub-default-logo" role="img" aria-label="EXNABLE"/>}</div>
    <div><strong>EXNABLE</strong><small>exnable.com</small><p className="hub-muted">เลือก PNG หรือ JPEG ไม่เกิน 5 MB ระบบจะย่อและแปลงเป็น PNG สำหรับเอกสาร</p>
     <div className="hub-actions">
      <label className="hub-secondary hub-company-upload"><ImagePlus size={16}/> เลือกโลโก้<input type="file" accept="image/png,image/jpeg" disabled={locked} onChange={async e=>{const file=e.target.files?.[0];e.target.value='';if(!file)return;setUploading(true);setError('');try{update('logo',await prepareLogo(file));}catch(e){setError(e instanceof Error?e.message:'ไม่สามารถอ่านรูปได้');}finally{setUploading(false);}}}/></label>

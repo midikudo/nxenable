@@ -14,7 +14,7 @@ export default function Footer() {
     <footer className="footer">
       <div className="shell footer-grid">
         <div>
-          <Logo />
+          <Logo tone="light" />
           <p className="muted footer-tagline">Enable What&apos;s Next.</p>
         </div>
         <div>

@@ -10,7 +10,7 @@ describe('R1.3A A4 business documents',()=>{
   expect(html).toContain('35,000.00');
   expect(html).toContain('31 ธันวาคม 2569');
   expect(html).toContain('รายละเอียดงาน\n1. ออกแบบ UI/UX');
-  expect(html).toContain('<strong>EXNABLE</strong>');
+  expect(html).toContain('aria-label="EXNABLE"');
   expect(html).not.toContain('<script>');
   expect(html).not.toContain('print-document');
  });

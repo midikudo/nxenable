@@ -40,9 +40,11 @@ export default function Admin(){
  function switchTab(t:Tab){setTab(t);setQ('');setEditing(null);setShare('');setNotice('');if(t==='landing')open('landing',records.find(r=>r.kind==='landing'));}
  async function save(e?:FormEvent,publish=false){e?.preventDefault();if(!editing)return;const record={...editing,status:editing.kind==='landing'?(publish?'PUBLISHED':'DRAFT'):editing.status};await transact(async()=>{const result=await api({action:'save',id:editing.id,record});await reload();if(record.kind==='landing')open('landing',result.record);else setEditing(null);setNotice(publish?'เผยแพร่แล้ว':'บันทึกแล้ว');});}
  const download=(r:HubRecord,print=false)=>{
-  const draft=r.status!=='ISSUED';const d=documentSnapshot(r);if(draft)d.title='[DRAFT / '+r.status+'] '+d.title;
-  const url=URL.createObjectURL(new Blob([documentHtml(d)],{type:'text/html;charset=utf-8'}));
-  if(print)window.open(url,'_blank','noopener,noreferrer');else{const a=document.createElement('a');a.href=url;a.download='EXNABLE-'+(d.number||r.id).replace(/[^a-zA-Z0-9_-]/g,'_')+'.html';a.click();}
+  const d=documentSnapshot(r);
+  const status=r.status==='ISSUED'?'ISSUED':r.status==='VOID'?'VOID':'DRAFT';
+  const url=URL.createObjectURL(new Blob([documentHtml(d,{status,autoPrint:print})],{type:'text/html;charset=utf-8'}));
+  if(print){window.open(url,'_blank','noopener,noreferrer');setNotice('เปิดหน้าพิมพ์แล้ว หากไม่เห็นหน้าต่างพิมพ์ ให้ตรวจสอบ Pop-up หรือกดพิมพ์ในหน้าเอกสาร');}
+  else{const a=document.createElement('a');a.href=url;a.download='EXNABLE-'+(d.number||r.id).replace(/[^a-zA-Z0-9_-]/g,'_')+'.html';a.click();}
   setTimeout(()=>URL.revokeObjectURL(url),60000);
  };
  const list=records.filter(r=>r.kind===tab&&JSON.stringify(r).toLowerCase().includes(q.toLowerCase()));

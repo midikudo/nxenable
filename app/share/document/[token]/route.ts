@@ -1,5 +1,5 @@
 import { database, hashToken, documentBucket, pdfHeaders } from '@/lib/hub/server';
-import { documentHtml, escapeHtml, type Snapshot } from '@/lib/hub/model';
+import { documentHtml, type Snapshot } from '@/lib/hub/model';
 export const dynamic='force-dynamic';
 export async function GET(request:Request,{params}:{params:Promise<{token:string}>}){
  const {token}=await params;
@@ -12,7 +12,6 @@ export async function GET(request:Request,{params}:{params:Promise<{token:string
   const attachments=(data.attachments||[]) as {id:string;filename:string;object_path:string}[];
   const file=new URL(request.url).searchParams.get('file');
   if(file){const attachment=attachments.find(a=>a.id===file);if(!attachment)return new Response('File unavailable',{status:404,headers});const content=await db.storage.from(documentBucket).download(attachment.object_path);if(content.error||!content.data)return new Response('File unavailable',{status:404,headers});return new Response(content.data,{headers:pdfHeaders(attachment.filename)});}
-  const links=attachments.length?'<section><h2>เอกสารแนบ PDF</h2><ul>'+attachments.map(a=>'<li><a href="?file='+encodeURIComponent(a.id)+'">'+escapeHtml(a.filename)+'</a></li>').join('')+'</ul></section>':'';
-  return new Response(documentHtml(data.snapshot as Snapshot).replace('</html>',links+'</html>'),{headers:{...headers,'Content-Type':'text/html; charset=utf-8'}});
+  return new Response(documentHtml(data.snapshot as Snapshot,{attachments}),{headers:{...headers,'Content-Type':'text/html; charset=utf-8'}});
  }catch{return new Response('Document unavailable',{status:503,headers});}
 }

@@ -3,6 +3,7 @@ import { cookies } from 'next/headers';
 import { randomBytes } from 'node:crypto';
 import { admin, allowed, allowedUser, authClient, database, cookieName, hashToken, sameOrigin } from '@/lib/hub/server';
 import { defaultCompany, validateCompany, readCompany, documentCompanySnapshot } from '@/lib/hub/company';
+import { validDate } from '@/lib/hub/crm';
 import { validateRecord, leadStates, documentSnapshot, type HubRecord } from '@/lib/hub/model';
 export const dynamic='force-dynamic';
 const json=(value:unknown,status=200)=>NextResponse.json(value,{status,headers:{'Cache-Control':'no-store'}});
@@ -14,7 +15,7 @@ export async function GET(){
   const db=database();
   const [records,leads,company]=await Promise.all([
    db.from('hub_records').select('*').order('updated_at',{ascending:false}).limit(500),
-   db.from('leads').select('id,name,company,email,phone,project_type,estimated_budget,expected_timeline,message,status,created_at').order('created_at',{ascending:false}).limit(500),
+   db.from('leads').select('id,name,company,email,phone,project_type,estimated_budget,expected_timeline,message,status,created_at,follow_up_date,customer_record_id').order('created_at',{ascending:false}).limit(500),
    db.from('hub_company_profile').select('data').eq('id',1).maybeSingle()
   ]);
   if(records.error||leads.error||company.error)return fail('Database unavailable',503);
@@ -75,9 +76,24 @@ export async function POST(request:Request){
    }
    if(result.error)return fail('Save failed',503);return json({record:result.data});
   }
+  if(v.action==='crm_history'){
+   if(!uuid(v.id))return fail('Invalid lead');
+   const r=await db.from('hub_lead_activities').select('id,note,created_at').eq('lead_id',v.id).order('created_at',{ascending:false}).limit(100);
+   return r.error?fail('History unavailable',503):json({activities:r.data});
+  }
+  if(v.action==='crm_followup'){
+   if(!uuid(v.id)||(v.date!==null&&!validDate(v.date))||typeof v.note!=='string'||v.note.length>2000)return fail('Invalid follow-up');
+   const r=await db.rpc('hub_crm_followup',{p_lead:v.id,p_date:v.date,p_note:v.note.trim()});
+   return r.error?fail('Follow-up unavailable',503):r.data===true?json({ok:true}):fail('Lead not found',404);
+  }
+  if(v.action==='crm_convert'){
+   if(!uuid(v.id)||(v.customerId!==null&&!uuid(v.customerId)))return fail('Invalid lead or customer');
+   const r=await db.rpc('hub_crm_convert',{p_lead:v.id,p_customer:v.customerId});
+   return r.error?fail('Conversion unavailable',503):r.data?json({customerId:r.data}):fail('Lead or customer not available',409);
+  }
   if(v.action==='lead'){
    if(!uuid(v.id)||typeof v.status!=='string'||!leadStates.includes(v.status))return fail('Invalid lead');
-   const r=await db.from('leads').update({status:v.status}).eq('id',v.id).select('id').single();
+   const r=await db.from('leads').update({status:v.status}).eq('id',v.id).is('customer_record_id',null).select('id').single();
    return r.error?fail('Update failed',404):json({ok:true});
   }
   if(v.action==='share'||v.action==='revoke'){

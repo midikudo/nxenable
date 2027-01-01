@@ -3,15 +3,15 @@ import CTA from "@/components/CTA";
 import { T } from "@/components/LanguageContext";
 import { pageMetadata } from "@/lib/seo";
 
-export const metadata = pageMetadata("About", "Learn how NXENABLE approaches software, systems and long-term technology partnerships.", "/about");
+export const metadata = pageMetadata("About", "Learn how EXNABLE approaches software, systems and long-term technology partnerships.", "/about");
 
 export default function AboutPage() {
   return (
     <main>
-      <PageHero eyebrow="ABOUT NXENABLE" title="We build technology to enable what comes next."
-        description="NXENABLE is a technology partner focused on custom software, business platforms, web & mobile applications, integration, AI and automation."
-        eyebrowTh="เกี่ยวกับ NXENABLE" titleTh="เราสร้างเทคโนโลยีเพื่อทำให้สิ่งต่อไปเกิดขึ้นได้"
-        descriptionTh="NXENABLE คือ Technology Partner ที่เน้น Custom Software, Business Platform, Web & Mobile, Integration, AI และ Automation" />
+      <PageHero eyebrow="ABOUT EXNABLE" title="We build technology to enable what comes next."
+        description="EXNABLE is a technology partner focused on custom software, business platforms, web & mobile applications, integration, AI and automation."
+        eyebrowTh="เกี่ยวกับ EXNABLE" titleTh="เราสร้างเทคโนโลยีเพื่อทำให้สิ่งต่อไปเกิดขึ้นได้"
+        descriptionTh="EXNABLE คือ Technology Partner ที่เน้น Custom Software, Business Platform, Web & Mobile, Integration, AI และ Automation" />
       <section className="section">
         <div className="shell two-col">
           <div>

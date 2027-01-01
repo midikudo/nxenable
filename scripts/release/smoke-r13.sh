@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Read-only HTTP checks (one invalid cross-origin POST; no credentials/data mutations).
+set -euo pipefail
+base="${1:?Usage: bash smoke-r13.sh https://exnable.com}"
+base="${base%/}"
+temp=$(mktemp -d)
+trap 'rm -rf -- "$temp"' EXIT
+n=0
+check(){
+ local path=$1 expected=$2
+ shift 2
+ local code
+ code=$(curl --max-time 20 -sS -o "$temp/body" -D "$temp/headers" -w '%{http_code}' "$@" "$base$path")
+ printf '%s %s (expected %s)\n' "$code" "$path" "$expected"
+ [[ "$code" == "$expected" ]]
+ n=$((n+1))
+}
+check / 200
+grep -Fq '/brand/logo-dark.svg' "$temp/body"
+check /admin 200
+check /brand/logo-light.svg 200
+check /brand/logo-dark.svg 200
+check /brand/icon.svg 200
+check /favicon.svg 200
+check /favicon.ico 200
+check /apple-touch-icon.png 200
+check /opengraph-image 200
+check /api/hub 401
+check /api/hub/files 401
+check /share/document/invalid 404
+check /api/hub 403 -X POST -H 'Origin: https://invalid.example' -H 'Content-Type: application/json' --data '{"action":"logout"}'
+check /robots.txt 200
+grep -Fq 'Disallow: /admin' "$temp/body"
+echo "EXNABLE_R13_HTTP_PASS: $n"

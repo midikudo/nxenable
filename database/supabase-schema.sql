@@ -19,12 +19,15 @@ create table if not exists public.leads (
   existing_system varchar(100),
   message varchar(3000) not null,
   status lead_status not null default 'NEW',
-  source varchar(100) not null default 'nxenable.co',
+  source varchar(100) not null default 'exnable.com',
   ip_hash varchar(128),
   user_agent varchar(300),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+-- Preserve historical lead source values; set the new default for existing installations too.
+alter table public.leads alter column source set default 'exnable.com';
 
 create index if not exists leads_created_at_idx on public.leads (created_at desc);
 create index if not exists leads_status_idx on public.leads (status);
@@ -45,5 +48,10 @@ create trigger leads_set_updated_at
 before update on public.leads
 for each row execute function public.set_leads_updated_at();
 
-comment on table public.leads is 'NXENABLE contact leads. Access through the server-side service role only.';
+comment on table public.leads is 'EXNABLE contact leads. Access through the server-side service role only.';
 comment on column public.leads.ip_hash is 'One-way hash for abuse prevention; never store raw IP addresses.';
+
+-- Public contact is handled by the server-side service role, never PostgREST clients.
+alter table public.leads enable row level security;
+revoke all on public.leads from anon, authenticated;
+grant select, insert, update, delete on public.leads to service_role;

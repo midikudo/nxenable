@@ -92,7 +92,7 @@ export async function POST(request: Request) {
     id: randomUUID(),
     ...values,
     status: "NEW",
-    source: "nxenable.co",
+    source: "exnable.com",
     ipHash: hashIp(ip),
     userAgent: request.headers.get("user-agent")?.slice(0, 300),
     createdAt: now,
@@ -117,7 +117,7 @@ export async function POST(request: Request) {
   }
 
   const lineMessage = [
-    "🔔 NEW NXENABLE LEAD",
+    "🔔 NEW EXNABLE LEAD",
     "",
     `Name: ${values.name}`,
     `Company: ${values.company || "-"}`,
@@ -132,7 +132,7 @@ export async function POST(request: Request) {
     `Message: ${values.message}`,
     "",
     `Received: ${now}`,
-    "Source: nxenable.co"
+    "Source: exnable.com"
   ].join("\n");
 
   try {

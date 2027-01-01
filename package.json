@@ -1,5 +1,5 @@
 {
-  "name": "nxenable-website",
+  "name": "exnable-website",
   "version": "1.0.0",
   "private": true,
   "scripts": {
@@ -8,7 +8,9 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "hub:preflight": "node --env-file-if-exists=.env.local scripts/hub-preflight.mjs",
+    "build:cpanel": "node scripts/build-cpanel.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.116.0",

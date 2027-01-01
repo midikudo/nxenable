@@ -1,6 +1,6 @@
-# NXENABLE Website
+# EXNABLE Website
 
-Production-ready multi-page corporate landing website for **NXENABLE TECHNOLOGIES CO., LTD.**
+Production-ready multi-page corporate landing website for **EXNABLE**
 
 ## Pages
 
@@ -44,7 +44,7 @@ npm run start
 
 ## Contact leads and LINE notifications
 
-Create a Supabase project, open the SQL Editor, and run [database/supabase-schema.sql](database/supabase-schema.sql). Then add these variables to `.env.local` for local development and to the Vercel project environment:
+Create a Supabase project, open the SQL Editor, and run [database/supabase-schema.sql](database/supabase-schema.sql). Then add these variables to `.env.local` for local development and to the chosen hosting environment:
 
 ```env
 LINE_CHANNEL_ACCESS_TOKEN=your_channel_access_token
@@ -77,13 +77,17 @@ Brand line:
 **Enable What's Next.**
 
 Main domain:
-**nxenable.co**
+**exnable.com**
+
+## Rebrand compatibility
+
+The historical repository slug, private Storage bucket `nxenable-private-docs`, `NX_HUB_*` environment names, session cookie and language preference key remain unchanged to protect existing data and client settings. Prior lead source values and saved document/CMS content are not rewritten. New leads use `exnable.com`. The original design-reference image is retained as a historical reference only. See [UAT guide](docs/BUSINESS-HUB-R1.1-UAT.md).
 
 ## Before publishing
 
 1. Confirm the legal company name after DBD registration.
-2. Replace placeholder company/legal details if required.
-3. Run the Supabase migration and set all environment variables above in Vercel.
+2. Verify the contact@exnable.com mailbox (or forwarder) and legal details; do not publish a non-working email.
+3. Run the Supabase migration and set all environment variables above on the chosen hosting platform.
 4. Confirm the service-role key is configured only in server-side environments.
 5. Replace the in-memory rate limiter with a distributed adapter if abuse volume requires it.
 6. Add analytics/consent only if needed.

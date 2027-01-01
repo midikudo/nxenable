@@ -132,100 +132,12 @@ svg {
 .brand {
   display: inline-flex;
   align-items: center;
-  color: white;
-  font-weight: 900;
-  font-size: 23px;
-  letter-spacing: .015em;
+  flex-shrink: 0;
+  width: 165px;
   line-height: 1;
 }
-
-.brand-n,
-.brand-word {
-  display: inline-block;
-}
-
-/*
- * NXENABLE X — four sharp overlapping ribbons.
- * Each arm converges into the centre like the master logo rather than
- * looking like two rectangular bars crossing each other.
- */
-.brand-x {
-  --x-w: 22px;
-  --x-h: 19px;
-  position: relative;
-  display: inline-block;
-  width: var(--x-w);
-  height: var(--x-h);
-  flex: 0 0 var(--x-w);
-  margin: 1px 1px 0 1px;
-  vertical-align: middle;
-  isolation: isolate;
-  filter: drop-shadow(0 0 0px rgba(255, 255, 255, .95)) drop-shadow(0 0 11px rgba(255, 255, 255, .45)) drop-shadow(0 0 14px rgba(20, 180, 255, .35));
-}
-
-.brand-x-piece {
-  position: absolute;
-  display: block;
-  width: 15px;
-  height: 15px;
-  pointer-events: none;
-}
-
-/* upper-left ribbon */
-.brand-x-tl {
-  left: 0;
-  top: 0;
-  z-index: 2;
-  background: linear-gradient(135deg, #2749ef 0%, #146dff 55%, #0fa6ee 100%);
-  clip-path: polygon(0 0, 58% 0, 100% 72%, 77% 100%, 59% 88%, 0 16%);
-}
-
-/* upper-right ribbon - overlaps the blue arm in the centre */
-.brand-x-tr {
-  right: 0;
-  top: 0;
-  z-index: 4;
-  background: linear-gradient(135deg, #11cedd 0%, #09bcd8 48%, #1498ec 100%);
-  clip-path: polygon(42% 0, 100% 0, 100% 16%, 41% 88%, 23% 100%, 0 72%);
-}
-
-/* lower-left ribbon */
-.brand-x-bl {
-  left: 0;
-  bottom: 0;
-  z-index: 4;
-  background: linear-gradient(45deg, #2650f0 0%, #1778ff 50%, #0da9ee 100%);
-  clip-path: polygon(0 84%, 59% 12%, 77% 0, 100% 28%, 58% 100%, 0 100%);
-
-}
-
-/* lower-right ribbon */
-.brand-x-br {
-  right: 0;
-  bottom: 0;
-  z-index: 2;
-  background: linear-gradient(45deg, #0c83ef 0%, #0ca9e5 48%, #13cbd5 100%);
-  clip-path: polygon(23% 0, 41% 12%, 100% 84%, 100% 100%, 42% 100%, 0 28%);
-}
-
-/* The four pieces intentionally overlap by ~3px at the centre. */
-.brand-x-piece::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(110deg, rgba(255, 255, 255, .18), transparent 42%);
-  clip-path: inherit;
-  opacity: .45;
-}
-
-.site-header .brand {
-  gap: 0
-}
-
-.site-header .brand-n,
-.site-header .brand-word {
-  line-height: 1
-}
+.brand img { display:block;width:100%;height:auto }
+.brand-compact { width:132px }
 
 .header-actions {
   display: flex;
@@ -880,7 +792,7 @@ svg {
     linear-gradient(180deg, #06182d, #0a2342);
 }
 
-/* Subtle NXENABLE light-line graphics used on every inner-page hero */
+/* Subtle EXNABLE light-line graphics used on every inner-page hero */
 .page-hero::before {
   content: "";
   position: absolute;
@@ -1539,15 +1451,7 @@ select {
     height: 64px
   }
 
-  .site-header .brand {
-    font-size: 20px
-  }
-
-  .site-header .brand-x {
-    --x-w: 22px;
-    --x-h: 19px;
-    margin: 1px 1px;
-  }
+  .site-header .brand { width:132px }
 
   .header-contact {
     display: none
@@ -1567,3 +1471,7 @@ select {
     padding-right: 12px
   }
 }
+/* Optional analytics, separate from contact form and essential functionality. */
+.analytics-settings{position:fixed;bottom:12px;right:16px;z-index:70;border:1px solid #cbd5e1;background:#fff;color:#142943;border-radius:20px;padding:7px 12px;font-size:12px;cursor:pointer}
+.analytics-consent{position:fixed;bottom:50px;right:16px;z-index:71;width:min(400px,calc(100vw - 32px));padding:20px;background:#fff;border:1px solid #dbe4ed;border-radius:14px;box-shadow:0 12px 42px #08182b26;color:#10243b}
+.analytics-consent p{font-size:14px;line-height:1.6;margin:8px 0 14px}.analytics-consent p a{text-decoration:underline}.analytics-consent>div{display:flex;gap:10px;flex-wrap:wrap}.analytics-consent .btn{font-size:13px;padding:9px 13px;min-height:40px}.analytics-consent .btn-outline{border:1px solid #8799ad;color:#10243b;background:#fff}

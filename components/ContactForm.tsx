@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { FormEvent, useRef, useState } from "react";
 import { useLanguage } from "./LanguageContext";
+import { leadAccepted, trackAnalytics } from "@/lib/analytics";
 
 export default function ContactForm() {
 	const { lang } = useLanguage();
@@ -36,7 +37,10 @@ export default function ContactForm() {
 			const sentSuccessfully = response.ok && result?.success === true;
 
 			setStatus(sentSuccessfully ? "success" : "error");
-			if (sentSuccessfully) form.reset();
+			if (sentSuccessfully) {
+                if (leadAccepted(response.ok, result, formData.get("website"))) trackAnalytics("generate_lead");
+                form.reset();
+            }
 		} catch {
 			setStatus("error");
 		} finally {

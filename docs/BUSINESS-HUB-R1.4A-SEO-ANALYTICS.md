@@ -40,3 +40,12 @@ Official setup references:
 https://support.google.com/webmasters/answer/34592
 https://developers.google.com/analytics/devguides/collection/ga4/views
 https://developers.google.com/tag-platform/security/guides/consent
+
+## cPanel package upgrade from R1.3
+Upload ZIP to home directory, check outer SHA256, extract to a fresh temporary
+directory outside the document root, activate Node 24 and run install-r14a.sh
+with the current app root. Set EXNABLE_GA4_ID in cPanel, Save, then Restart.
+Run smoke-r14a.sh with site base URL and public measurement ID. With no ID
+parameter the smoke script expects analytics disabled. Rollback-r14a.sh restores
+the R1.3 startup only, keeping both runtimes, environment and database intact;
+clear EXNABLE_GA4_ID if analytics must be disabled in future releases.

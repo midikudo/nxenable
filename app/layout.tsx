@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import AnalyticsConsent from "@/components/AnalyticsConsent";
 import { LanguageProvider } from "@/components/LanguageContext";
 
 export const metadata: Metadata = {
@@ -37,7 +38,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
           "@context": "https://schema.org",
-          "@type": "ProfessionalService",
+          "@type": "Organization",
+          "@id": "https://exnable.com/#organization",
+          logo: "https://exnable.com/brand/logo-light.svg",
           name: "EXNABLE",
           url: "https://exnable.com",
           description: "Custom software development and technology partnership for modern businesses.",
@@ -47,6 +50,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <Header />
           {children}
           <Footer />
+          <AnalyticsConsent />
         </LanguageProvider>
       </body>
     </html>
